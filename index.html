@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hemanth's CloudBot - Cloud-Based ChatBot</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff;padding:16px}
+.container{max-width:750px;margin:auto}
+h1{text-align:center;color:#38bdf8} .sub{text-align:center;color:#94a3b8;margin:6px 0 16px;font-size:14px}
+.card{background:#1e293b;padding:18px;border-radius:14px;margin-bottom:14px}
+.chat{height:420px;overflow-y:auto;background:#0f172a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.5}
+.bot{background:#334155;align-self:flex-start;border-bottom-left-radius:4px}
+.user{background:#38bdf8;color:#000;align-self:flex-end;border-bottom-right-radius:4px}
+.row{display:flex;gap:8px;margin-top:12px}
+input{flex:1;padding:13px;border-radius:10px;border:none;outline:none;font-size:15px}
+button{padding:13px 20px;background:#22c55e;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#334155;padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+.chip:hover{background:#475569}
+.small{font-size:12px;color:#94a3b8;margin-top:8px;line-height:1.6}
+.top{display:flex;gap:8px} .top button{flex:1;background:#475569;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{border:1px solid #475569;padding:7px;text-align:left}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🤖 CloudBot by Hemanth</h1>
+<p class="sub">Cloud-Based ChatBot • Automated Customer Support • Dialogflow-Style Intents • 24/7 Available</p>
+<div class="top"><button onclick="clearChat()">🔄 New Chat</button><button onclick="showHistory()">📋 Chat History</button></div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>🟢 CloudBot - Online</b><span style="font-size:12px;color:#86efac">Avg Reply: 0.2s | Cloud Deployed</span>
+</div>
+<div class="chat" id="chat"></div>
+<div class="chips" id="chips"></div>
+<div class="row"><input id="input" placeholder="Type here... Ex: What is cloud computing?" onkeypress="if(event.key==='Enter')send()"><button onclick="send()">Send ➤</button></div>
+<p class="small">Try: hi | cloud | aws | price | courses | internship | contact | help</p>
+</div>
+
+<div class="card" id="historyCard" style="display:none"><h3>📋 Chat History (Saved)</h3><div id="historyList"></div><button style="background:#ef4444;color:#fff" onclick="clearHistory()">Clear History</button></div>
+
+<div class="card"><h3>🧠 How This ChatBot Works</h3><p class="small" style="color:#cbd5e1">
+<b>1. Intent Detection:</b> User message → Keyword matching → Intent (greeting, cloud, price, etc) - Same logic as Dialogflow / Bot Framework<br>
+<b>2. Entity Extraction:</b> Detects AWS, Azure, GCP, Price, Course names from message<br>
+<b>3. Cloud Deployment:</b> Static Frontend on GitHub Pages / AWS S3 + CloudFront. Backend ready for AWS Lambda / Dialogflow ES / Azure Bot Service<br>
+<b>4. Scalable:</b> Can handle 1000s of users - No server to manage, auto-scales on cloud<br>
+<b>5. Analytics:</b> Every chat saved in LocalStorage - For improving bot
+</p></div>
+</div>
+
+<script>
+const chat=document.getElementById('chat');
+const quick=["👋 Hi","☁️ What is Cloud?","💰 Pricing","📚 Courses","💼 Internship","📞 Contact"];
+function addMsg(text,who){
+ let d=document.createElement('div'); d.className='msg '+who; d.innerHTML=text; chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
+ let h=JSON.parse(localStorage.getItem('cloudbot_history')||'[]'); h.push({who,text,time:new Date().toLocaleString()}); localStorage.setItem('cloudbot_history',JSON.stringify(h));
+}
+function renderChips(){
+ document.getElementById('chips').innerHTML=quick.map(q=>`<div class="chip" onclick="quickSend('${q}')">${q}</div>`).join('');
+}
+function quickSend(q){ document.getElementById('input').value=q; send(); }
+function getReply(msg){
+ msg=msg.toLowerCase();
+ if(msg.includes('hi')||msg.includes('hello')||msg.includes('hey')) return "👋 Hi Hemanth! I'm <b>CloudBot</b> - Your Cloud Assistant! I can help with Cloud Computing, AWS, Courses, Pricing & Internships. What do you want to learn today?";
+ if(msg.includes('cloud')&&msg.includes('what')) return "☁️ <b>Cloud Computing</b> means storing & running apps on internet servers (AWS, Azure, GCP) instead of your own computer.<br>Example: Google Drive, Netflix, Instagram - All run on Cloud!<br><br><b>Types:</b> IaaS, PaaS, SaaS<br><b>Benefits:</b> Low Cost, Scalable, Anywhere Access";
+ if(msg.includes('aws')) return "🟠 <b>AWS - Amazon Web Services</b> is World's No.1 Cloud!<br><b>Services:</b> EC2 (Servers), S3 (Storage), Lambda (Serverless), RDS (Database)<br><b>Free Tier:</b> 12 Months Free!<br>Want AWS Roadmap? Type <b>roadmap</b>";
+ if(msg.includes('azure')) return "🔵 <b>Microsoft Azure</b> - 2nd Largest Cloud by Microsoft.<br>Best for: .NET, Windows Apps, Enterprise Companies<br>Popular: Azure VM, Blob Storage, Azure Functions";
+ if(msg.includes('gcp')) return "🔴 <b>Google Cloud Platform (GCP)</b> - By Google.<br>Best for: AI/ML, Big Data, Kubernetes<br>Popular: Compute Engine, Cloud Storage, BigQuery";
+ if(msg.includes('price')||msg.includes('pricing')||msg.includes('cost')||msg.includes('fee')) return "💰 <b>Pricing:</b><br>• Cloud Basics Course: <b>FREE</b> on YouTube / Internshala<br>• AWS Certification: ~₹8,000 Exam Fee<br>• Internship: ₹0 - Many are Free!<br><br>Type <b>courses</b> for free learning links!";
+ if(msg.includes('course')||msg.includes('learn')||msg.includes('study')) return "📚 <b>Best Free Courses to Learn Cloud:</b><br>1. AWS Cloud Practitioner - AWS Skill Builder (Free)<br>2. Azure Fundamentals AZ-900 - Microsoft Learn (Free)<br>3. Google Cloud Digital Leader - Google Cloud Skills Boost<br>4. Internshala Cloud Computing - Beginner Friendly<br><br>Type <b>roadmap</b> for step-by-step plan!";
+ if(msg.includes('roadmap')) return "🗺️ <b>Cloud Roadmap for Beginners:</b><br>Step 1: Basics - What is Cloud, Networking, Linux<br>Step 2: Pick One Cloud - AWS (Recommended)<br>Step 3: Learn EC2, S3, IAM, Lambda<br>Step 4: Build 3 Projects (This ChatBot is one!)<br>Step 5: Certification + Internship + Job!";
+ if(msg.includes('internship')||msg.includes('job')||msg.includes('salary')) return "💼 <b>Cloud Jobs for Freshers:</b><br>• Cloud Support Engineer - ₹3.5-6 LPA<br>• CloudOps Engineer - ₹4-8 LPA<br>• AWS Fresher - Hyderabad, Bangalore, Remote<br><br><b>Tip:</b> 3 Projects + 1 Certificate = Job Ready! You already have this ChatBot as a project! 🎉";
+ if(msg.includes('contact')||msg.includes('human')||msg.includes('support')) return "📞 <b>Contact Support:</b><br>Email: hemanth.cloudbot@gmail.com<br>WhatsApp: Available 9 AM - 6 PM<br>Our human team will reply within 2 hours!";
+ if(msg.includes('thank')) return "😊 You're Welcome Hemanth! Best of luck for your Cloud Career! Type <b>help</b> to see all options!";
+ if(msg.includes('help')||msg.includes('menu')||msg.includes('option')) return "🆘 <b>I can help with:</b><br>• What is Cloud? • AWS / Azure / GCP<br>• Pricing • Courses • Roadmap<br>• Internship / Jobs • Contact<br><br>Just type any word!";
+ if(msg.includes('bye')) return "👋 Bye Hemanth! Come back anytime - I'm 24/7 Online on Cloud! ☁️";
+ return "🤔 Sorry, I didn't understand that.<br>Try these: <b>What is Cloud?</b> | <b>AWS</b> | <b>Courses</b> | <b>Roadmap</b> | <b>Internship</b> | <b>Help</b>";
+}
+function send(){
+ let inp=document.getElementById('input'); let v=inp.value.trim(); if(!v) return;
+ addMsg(v,'user'); inp.value="";
+ setTimeout(()=>{ addMsg("💭 Typing...",'bot'); setTimeout(()=>{ chat.lastChild.remove(); addMsg(getReply(v),'bot'); },400); },200);
+}
+function clearChat(){ chat.innerHTML=""; init(); }
+function showHistory(){
+ let c=document.getElementById('historyCard'); c.style.display=c.style.display==='none'?'block':'none';
+ let h=JSON.parse(localStorage.getItem('cloudbot_history')||'[]');
+ if(h.length===0){document.getElementById('historyList').innerHTML="<p class='small'>No history yet.</p>";return;}
+ let html="<table><tr><th>Who</th><th>Message</th><th>Time</th></tr>";
+ h.slice(-20).forEach(x=>{html+=`<tr><td>${x.who}</td><td>${x.text.replace(/<[^>]*>/g,'').slice(0,60)}</td><td>${x.time}</td></tr>`});
+ document.getElementById('historyList').innerHTML=html+"</table>";
+}
+function clearHistory(){localStorage.removeItem('cloudbot_history'); showHistory();}
+function init(){ renderChips(); addMsg("👋 Hi! I'm <b>CloudBot</b> 🤖<br>Ask me anything about <b>Cloud Computing</b>!<br><br>Try clicking a button below 👇",'bot'); }
+init();
+</script>
+</body>
+</html>
